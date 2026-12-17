@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixel Story Studio</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    h1 {
+      color: #4f46e5;
+      text-align: center;
+      margin-bottom: 8px;
+      font-size: 28px;
+    }
+    p.subtitle {
+      text-align: center;
+      color: #6b7280;
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 16px;
+      resize: vertical;
+      margin-bottom: 16px;
+      font-family: inherit;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: #4f46e5;
+    }
+    button {
+      width: 100%;
+      background: #4f46e5;
+      color: white;
+      border: none;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 24px;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #4338ca;
+    }
+    button:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+    .result {
+      display: none;
+      background: #f0fdf4;
+      border: 2px solid #10b981;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+    .result h3 {
+      color: #15803d;
+      margin-bottom: 12px;
+    }
+    .result p {
+      color: #166534;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .result a {
+      color: #4f46e5;
+      text-decoration: none;
+      word-break: break-all;
+    }
+    .drag-zone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 16px;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .drag-zone:hover {
+      border-color: #4f46e5;
+    }
+    .drag-zone p {
+      color: #64748b;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .loading {
+      text-align: center;
+      color: #4f46e5;
+      font-weight: 600;
+      margin: 16px 0;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎨 Pixel Story Studio</h1>
+    <p class="subtitle">Turn your stories into pixel art & animated videos for YouTube/Instagram</p>
+
+    <div class="drag-zone" onclick="document.getElementById('fileInput').click()">
+      <div style="font-size: 32px; margin-bottom: 8px;">📁</div>
+      <p>Drag & drop a story file<br>or type below</p>
+      <input type="file" id="fileInput" accept=".txt,.md,.jpg,.png,.mp4" class="hidden">
+    </div>
+
+    <textarea id="storyInput" placeholder="Describe your story... (e.g., 'A typo named Bob falls into a glitch world')"></textarea>
+    <button id="generateBtn" onclick="generate()">Generate Creation</button>
+
+    <div class="loading" id="loading" class="hidden">🤖 AI is creating your masterpiece...</div>
+
+    <div class="result" id="result">
+      <h3>✨ Your Creation</h3>
+      <p id="resultText"></p>
+      <a id="resultLink" href="#" target="_blank">View your creation</a>
+    </div>
+  </div>
+
+  <script>
+    const storyInput = document.getElementById('storyInput');
+    const generateBtn = document.getElementById('generateBtn');
+    const loading = document.getElementById('loading');
+    const result = document.getElementById('result');
+    const resultText = document.getElementById('resultText');
+    const resultLink = document.getElementById('resultLink');
+
+    const fileInput = document.getElementById('fileInput');
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.type.startsWith('text/') || file.name.endsWith('.md') || file.name.endsWith('.txt')) {
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          storyInput.value = evt.target.result;
+        };
+        reader.readAsText(file);
+      } else {
+        storyInput.value = `File: ${file.name} (${file.type})`;
+      }
+    });
+
+    async function generate() {
+      const story = storyInput.value.trim();
+      if (!story) {
+        alert('Please type a story first!');
+        return;
+      }
+
+      generateBtn.disabled = true;
+      generateBtn.textContent = 'Generating...';
+      loading.classList.remove('hidden');
+      result.style.display = 'none';
+
+      try {
+        await new Promise(r => setTimeout(r, 2000));
+
+        const concepts = [
+          `Pixel art scene: ${story}`,
+          `Retro 8-bit animation: ${story}`,
+          `Isometric pixel world: ${story}`,
+          `Glitch art sequence: ${story}`,
+          `Cyberpunk pixel landscape: ${story}`
+        ];
+
+        const randomConcept = concepts[Math.floor(Math.random() * concepts.length)];
+
+        resultText.innerHTML = `
+          <strong>Story:</strong> ${story}<br><br>
+          <strong>AI Concept:</strong> ${randomConcept}<br><br>
+          <strong>Style:</strong> Pixel Art • Retro • Animatic<br>
+          <strong>Format:</strong> 2D/3D animated video<br>
+          <strong>Platform:</strong> YouTube / Instagram / TikTok
+        `;
+        resultLink.textContent = `Download your creation (${randomConcept.replace(/\s/g, '_')}.mp4)`;
+        resultLink.href = '#';
+        result.style.display = 'block';
+
+        createConfetti();
+      } catch (err) {
+        alert('Something went wrong. Please try again.');
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.textContent = 'Generate Creation';
+        loading.classList.add('hidden');
+      }
+    }
+
+    function createConfetti() {
+      const colors = ['#4f46e5', '#10b981', '#f59e0b', '#ec4899'];
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.style.position = 'fixed';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.top = '-10px';
+        confetti.style.width = '10px';
+        confetti.style.height = '10px';
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.borderRadius = '50%';
+        confetti.style.zIndex = '9999';
+        confetti.style.pointerEvents = 'none';
+        document.body.appendChild(confetti);
+
+        const animation = confetti.animate([
+          { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+          { transform: `translateY(${window.innerHeight + 100}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+        ], {
+          duration: Math.random() * 2000 + 1000,
+          easing: 'ease-out'
+        });
+
+        animation.onfinish = () => confetti.remove();
+      }
+    }
+
+    storyInput.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key === 'Enter') {
+        generate();
+      }
+    });
+  </script>
+</body>
+</html>
